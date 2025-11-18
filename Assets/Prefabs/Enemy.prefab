@@ -138,7 +138,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 2
+  m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -159,6 +159,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   aiToggle: 0
+  hitParticle: {fileID: 8963030081482445772, guid: a8e996ff33bcedf4c918f00b4d418932, type: 3}
+  health: 3
 --- !u!54 &-4179671695070621933
 Rigidbody:
   m_ObjectHideFlags: 0

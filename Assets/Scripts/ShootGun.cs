@@ -4,11 +4,12 @@ public class ShootGun : MonoBehaviour
 {
     public Transform firePoint;
     public GameObject flash;
-    public GameObject hitParticle;
+    
     public ParticleSystem shootParticle;
     public float range = 100f;
     public float bulletRadius = 0.2f;
     public LayerMask shootable;
+
     
 
     void Update()
@@ -39,8 +40,8 @@ public class ShootGun : MonoBehaviour
         {
             if(hit.collider.CompareTag("Enemy"))
             {
-                Destroy(hit.collider.gameObject);
-                Instantiate(hitParticle, hit.point, Quaternion.LookRotation(hit.normal));
+                hit.collider.GetComponent<EnemyController>().TakeDamage(1);
+                Debug.Log(hit.collider.GetComponent<EnemyController>().health);
             }
         }
     }

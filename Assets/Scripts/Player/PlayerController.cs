@@ -8,8 +8,13 @@ public class PlayerController : MonoBehaviour
     public float gravity = -9.81f;
     public float jumpHeight = 3;
     public CharacterController controller;
+    public Transform playerCamera;
+    public CameraController cameraController;
     public Transform groundCheck;
+    public float leanAngle = 10f;
+    public float leanSpeed = 8f;
     public float groundDistance = 0.4f;
+    
     public LayerMask groundMask;
     Vector3 velocity;
     bool isGrounded;
@@ -26,7 +31,7 @@ public class PlayerController : MonoBehaviour
         var horizontalInput = Input.GetAxis("Horizontal");
         var verticalInput = Input.GetAxis("Vertical");
 
-        Vector3 move = transform.right * horizontalInput + transform.forward * verticalInput;
+        Vector3 move = (transform.right * horizontalInput + transform.forward * verticalInput);
 
         controller.Move(move * speed * Time.deltaTime);
 
@@ -38,5 +43,17 @@ public class PlayerController : MonoBehaviour
         velocity.y += gravity * Time.deltaTime;
 
         controller.Move(velocity * Time.deltaTime);
+
+        float targetZRotation = -horizontalInput * leanAngle;
+        Quaternion targetRotation = Quaternion.Euler(playerCamera.localEulerAngles.x, playerCamera.localEulerAngles.y, targetZRotation);
+        cameraController.cameraLeanZ = Mathf.Lerp(cameraController.cameraLeanZ, targetZRotation, Time.deltaTime * leanSpeed);
+    }
+
+    public float GetMovementMagnitude()
+    {
+        var horizontal = Input.GetAxis("Horizontal");
+        var vertical = Input.GetAxis("Vertical");
+
+        return new Vector2(horizontal, vertical).magnitude;
     }
 }
