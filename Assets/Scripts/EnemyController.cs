@@ -1,11 +1,10 @@
 using System.Collections;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour
 {
-    private GameObject player;
+    private Transform player;
     NavMeshAgent agent;
     public bool aiToggle;
     private GameObject spawner;
@@ -13,32 +12,39 @@ public class EnemyController : MonoBehaviour
     public int health = 3;
     Window targetWindow;
     public bool isClimbing;
+    private float repathInterval = 0.5f;
+    private float repathTimer = 0f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        player = GameObject.Find("Player");
+        player = GameObject.FindWithTag("Player").transform;
         agent = GetComponent<NavMeshAgent>();
         spawner = GameObject.Find("SpawnPoints");
-        targetWindow = WindowManager.GetClosestWindow(transform.position);
-        MoveToWindow();
+        EvaluatePathing();
     }
 
     // Update is called once per frame
     void Update()
     {
-        if(targetWindow != null && !isClimbing)
+        repathTimer += Time.deltaTime;
+        if (repathTimer >= repathInterval && !isClimbing)
+        {
+            repathTimer = 0f;
+            EvaluatePathing();
+        }
+
+
+        if (targetWindow != null && !isClimbing)
         {
             float distToEntry = Vector3.Distance(transform.position, targetWindow.entryPoint.position);
-            Debug.Log("Distance to entry: " + distToEntry);
             if (distToEntry < 2f)
             {
-                Debug.Log("startclimb baby");
                 StartCoroutine(ClimbThroughWindow());
             }
         }
 
-        transform.LookAt(player.transform.position);
+            transform.LookAt(player.transform.position);
 
     }
 
@@ -58,15 +64,41 @@ public class EnemyController : MonoBehaviour
 
         agent.isStopped = false;
 
-        agent.SetDestination(player.transform.position);
-
-        targetWindow = null;
         isClimbing = false;
+
+        EvaluatePathing();
     }
 
-    void MoveToWindow()
+    void EvaluatePathing()
     {
-        agent.SetDestination(targetWindow.entryPoint.position);
+        if (HasDirectPathToPlayer())
+        {
+            targetWindow = null;
+            agent.SetDestination(player.position);
+            return;
+        }
+
+        targetWindow = WindowManager.GetClosestWindow(transform.position);
+        if (targetWindow != null)
+        {
+            agent.SetDestination(targetWindow.entryPoint.position);
+        }
+        else
+        {
+            agent.isStopped = false;
+            agent.SetDestination(player.position);
+        }
+        
+    }
+
+    bool HasDirectPathToPlayer()
+    {
+        NavMeshPath path = new NavMeshPath();
+        if(agent.CalculatePath(player.position, path))
+        {
+            return path.status == NavMeshPathStatus.PathComplete;
+        }
+        return false;
     }
 
     public void TakeDamage(int damage)

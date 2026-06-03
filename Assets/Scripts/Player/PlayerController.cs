@@ -33,7 +33,16 @@ public class PlayerController : MonoBehaviour
 
         Vector3 move = (transform.right * horizontalInput + transform.forward * verticalInput);
 
-        controller.Move(move * speed * Time.deltaTime);
+        if(Input.GetKeyDown(KeyCode.LeftShift))
+        {
+            speed = 10.5f;
+        }
+        if(Input.GetKeyUp(KeyCode.LeftShift))
+        {
+            speed = 7;
+        }
+
+            controller.Move(move * speed * Time.deltaTime);
 
         if(Input.GetButtonDown("Jump") && isGrounded)
         {

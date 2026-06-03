@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Enemy
   - Window
+  - Head
   layers:
   - Default
   - TransparentFX
